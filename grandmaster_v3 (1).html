@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Grandmaster — Wikipedia Edition</title>
+<style>
+:root{--bg:#080d19;--panel:#121c30;--panel2:#1a2943;--gold:#e8bd70;--text:#f6f3ed;--muted:#aab5c8;--line:#31415f;--green:#9bdfb7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#303d68 0,#10192c 43%,var(--bg) 78%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(820px,100%);margin:auto;padding:26px 17px 50px}.brand{text-align:center;margin:10px 0 24px}.eyebrow{letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-size:11px;font-weight:750}.brand h1{font:clamp(36px,8vw,58px)/1 Georgia,serif;margin:12px 0}.brand p{color:var(--muted);max-width:580px;margin:12px auto}
+.card{background:linear-gradient(145deg,rgba(25,38,62,.97),rgba(13,21,37,.98));border:1px solid var(--line);border-radius:22px;padding:clamp(20px,5vw,34px);box-shadow:0 20px 60px #0005}.center{text-align:center}.hidden{display:none!important}.gold{color:var(--gold)}.muted{color:var(--muted)}.small{font-size:13px}.btn{border:0;border-radius:13px;padding:14px 20px;font-weight:700;font-size:15px;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.primary{background:linear-gradient(135deg,#f3d794,#d7a64d);color:#171522}.secondary{background:#263650;color:var(--text);border:1px solid #425574}.btnrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}.options{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}.options button{background:#202e49;color:var(--text);border:1px solid #405474;border-radius:14px;padding:16px 10px;font-size:15px;font-weight:700;cursor:pointer}.options button:hover{border-color:var(--gold);background:#2b3c5d}.progress{height:6px;background:#293750;border-radius:8px;overflow:hidden;margin:17px 0 23px}.progress span{display:block;height:100%;background:linear-gradient(90deg,#c89542,#f1d18c);width:0;transition:width .3s}.topline{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px}.qnum{color:var(--gold);letter-spacing:.15em;text-transform:uppercase;font-weight:700}.question{font:clamp(24px,5vw,35px)/1.2 Georgia,serif;margin:13px 0 8px}.seal{width:76px;height:76px;border:1px solid #b68a45;border-radius:50%;display:grid;place-items:center;margin:0 auto 18px;color:var(--gold);font-size:32px}.resultname{font:clamp(32px,7vw,48px)/1.1 Georgia,serif;color:var(--gold);margin:12px 0}.notice{background:#101a2d;border:1px solid #354563;padding:12px 14px;border-radius:12px;color:var(--muted);font-size:13px;margin-top:18px}.status{padding:12px;border-radius:12px;background:#101a2c;border:1px solid #344662;color:var(--muted);font-size:13px;margin:14px 0}.status.good{color:var(--green);border-color:#426b5b}.status.bad{color:#f0bd9d;border-color:#775442}.meter{height:7px;border-radius:8px;background:#2b3851;overflow:hidden;margin-top:9px}.meter span{display:block;height:100%;background:var(--gold);width:0}.pill{display:inline-block;border:1px solid #536582;color:#d8e0ed;border-radius:30px;padding:5px 10px;font-size:12px;margin:4px}.footer{text-align:center;color:#77859e;font-size:12px;margin:22px 0}.textbtn{background:none;border:0;color:var(--gold);text-decoration:underline;cursor:pointer}.list{display:grid;gap:8px;margin:16px 0}.candidate{padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-align:left;background:#111c30}.candidate a{color:var(--gold)}@media(max-width:520px){.options{grid-template-columns:1fr}.btnrow .btn{width:100%}.topline{flex-direction:column}}
+</style></head>
+<body><main>
+<header class="brand"><div class="eyebrow">Wikipedia knowledge · adaptive guessing</div><h1>THE <span class="gold">GRANDMASTER</span></h1><p>Think of a famous person. Keep the name to yourself. I'll ask up to 20 questions, weigh the evidence, and avoid rushing to a guess.</p></header>
+<section id="welcome" class="card center">
+<div class="seal">✦</div><h2 style="font:30px Georgia;margin:0 0 10px">Who is in your mind?</h2>
+<p class="muted">Choose a real, notable person with a Wikipedia biography — from any country and any era. Actors, musicians, athletes, leaders, writers, scientists and more.</p>
+<div id="loadstatus" class="status">The game will load a broad, live candidate set from Wikidata, using people with Wikipedia sitelinks.</div>
+<div class="btnrow"><button class="btn primary" id="load">Load the knowledge base</button><button class="btn secondary" id="offline">Play with starter set</button></div>
+<div class="notice">The game can ask up to 20 questions before guessing. Accuracy depends on whether the person is in the loaded candidate pool and whether their public facts are complete. "All celebrities" has no official boundary, so this is a broad sample, not every Wikipedia biography.</div>
+</section>
+<section id="game" class="card hidden">
+<div class="topline"><span class="qnum" id="qnum">QUESTION 1</span><span id="poolcount">Candidates: —</span></div><div class="progress"><span id="bar"></span></div>
+<div class="question" id="prompt"></div><p class="muted small" id="hint">Answer as accurately as you can. "Not sure" will not count against a candidate.</p>
+<div class="options" id="answers"></div>
+<div class="btnrow"><button class="btn secondary" id="undo">← Back</button><button class="btn secondary" id="restart">Restart</button></div>
+</section>
+<section id="result" class="card center hidden">
+<div class="seal">✦</div><div class="eyebrow">The Grandmaster's guess</div><h2 class="resultname" id="guess"></h2><p class="muted" id="guessmeta"></p><div id="confidence" class="status"></div>
+<div id="alternates" class="list"></div><p id="feedback" style="font-size:18px;margin-top:18px">Is this the person you had in mind?</p>
+<div class="btnrow"><button class="btn primary" id="correct">Yes — that's them!</button><button class="btn secondary" id="wrong">No — keep going</button></div>
+<div class="btnrow"><button class="btn secondary" id="share">Share the game</button><button class="btn secondary" id="again">Play again</button></div>
+</section>
+<section id="miss" class="card center hidden"><div class="eyebrow">The trail went cold</div><h2 style="font:30px Georgia">I couldn't identify them yet.</h2><p class="muted">They may not be in this loaded sample, or an answer may have been uncertain. Try again with another well-known person.</p><div class="btnrow"><button class="btn primary" id="missagain">Try again</button><button class="btn secondary" id="missshare">Share game</button></div></section>
+<div class="footer">THE GRANDMASTER · 20 QUESTIONS · WIKIPEDIA EDITION · BETA</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let people=[],weights=[],history=[],asked=new Set(),round=0,current=null,started=false,sourceLabel="Starter set";
+const starterNames=[
+["Mahatma Gandhi","India","leader","1869","male"],["Narendra Modi","India","leader","1950","male"],["A. P. J. Abdul Kalam","India","scientist","1931","male"],["Indira Gandhi","India","leader","1917","female"],["Shah Rukh Khan","India","actor","1965","male"],["Amitabh Bachchan","India","actor","1942","male"],["Rajinikanth","India","actor","1950","male"],["Kamal Haasan","India","actor","1954","male"],["Vijay","India","actor","1974","male"],["Deepika Padukone","India","actor","1986","female"],["Priyanka Chopra","India","actor","1982","female"],["Sachin Tendulkar","India","athlete","1973","male"],["Virat Kohli","India","athlete","1988","male"],["M. S. Dhoni","India","athlete","1981","male"],["P. V. Sindhu","India","athlete","1995","female"],["A. R. Rahman","India","musician","1967","male"],["Lata Mangeshkar","India","musician","1929","female"],["Taylor Swift","United States","musician","1989","female"],["Michael Jackson","United States","musician","1958","male"],["Cristiano Ronaldo","Portugal","athlete","1985","male"],["Lionel Messi","Argentina","athlete","1987","male"],["Albert Einstein","Germany","scientist","1879","male"],["Marie Curie","Poland","scientist","1867","female"],["Barack Obama","United States","politician","1961","male"],["Donald Trump","United States","politician","1946","male"],["Nelson Mandela","South Africa","politician","1918","male"],["Queen Elizabeth II","United Kingdom","royalty","1926","female"],["William Shakespeare","United Kingdom","writer","1564","male"],["J. K. Rowling","United Kingdom","writer","1965","female"],["Leonardo da Vinci","Italy","artist","1452","male"],["Tom Cruise","United States","actor","1962","male"],["Leonardo DiCaprio","United States","actor","1974","male"],["Jackie Chan","Hong Kong","actor","1954","male"],["Serena Williams","United States","athlete","1981","female"],["Roger Federer","Switzerland","athlete","1981","male"],["Usain Bolt","Jamaica","athlete","1986","male"],["Beyoncé","United States","musician","1981","female"],["Freddie Mercury","Tanzania","musician","1946","male"],["Madonna","United States","musician","1958","female"],["Stephen Hawking","United Kingdom","scientist","1942","male"]
+].map((x,i)=>({id:"starter"+i,name:x[0],countries:[x[1]],occupations:[x[2]],categories:[x[2]==="leader"?"politician":x[2]],birth:x[3],gender:x[4],alive:!["Mahatma Gandhi","A. P. J. Abdul Kalam","Indira Gandhi","Lata Mangeshkar","Michael Jackson","Albert Einstein","Marie Curie","Nelson Mandela","Queen Elizabeth II","William Shakespeare","Leonardo da Vinci","Freddie Mercury","Stephen Hawking"].includes(x[0]),wiki:"https://en.wikipedia.org/wiki/"+encodeURIComponent(x[0].replaceAll(" ","_")),source:"starter"}));
+function show(id){["welcome","game","result","miss"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function norm(s){return (s||"").toLowerCase()}
+function classify(occs){let s=occs.join(" ").toLowerCase(),tags=[];const rules={
+actor:/actor|actress|film director|television director|voice actor|comedian|film producer|screenwriter/,
+athlete:/athlet|footballer|cricketer|tennis player|basketball player|racing driver|boxer|wrestler|swimmer|gymnast|coach/,
+musician:/singer|musician|composer|rapper|songwriter|conductor|instrumentalist|record producer|dj/,
+politician:/politician|president|prime minister|statesperson|diplomat|political leader|monarch|ruler|revolutionary/,
+scientist:/scientist|physicist|chemist|mathematician|biologist|astronomer|inventor|engineer|computer scientist|researcher/,
+writer:/writer|poet|novelist|author|journalist|playwright|essayist/,
+artist:/painter|sculptor|photographer|visual artist|architect|designer/,
+business:/businessperson|entrepreneur|chief executive|industrialist|investor/,
+royalty:/monarch|king|queen|prince|princess|emperor|empress|royalty/,
+religious:/religious leader|theologian|pope|monk|priest|imam|guru/,
+model:/model|fashion designer/
+};for(const [k,re] of Object.entries(rules))if(re.test(s))tags.push(k);return tags}
+function addWikidata(rows){let map=new Map(people.map(p=>[p.id,p]));for(const r of rows){let id=r.person.value.split("/").pop(),name=r.personLabel?.value;if(!id||!name)continue;let occ=(r.occupations?.value||"").split("|").filter(Boolean),countries=(r.countries?.value||"").split("|").filter(Boolean),birth=r.birth?.value?.slice(0,4)||"",gender=(r.gender?.value||"").toLowerCase();let p={id,name,occupations:occ,categories:classify(occ),countries,birth,gender:gender.includes("female")?"female":gender.includes("male")?"male":"unknown",alive:!r.death?.value,wiki:"https://www.wikidata.org/wiki/"+id,source:"Wikidata",sitelinks:Number(r.sitelinks?.value)||0};if(!map.has(id))map.set(id,p)}
+people=[...map.values()];}
+async function loadWiki(){
+$("load").disabled=true;$("loadstatus").textContent="Contacting Wikidata… this can take a little while.";
+const query=`SELECT ?person ?personLabel (SAMPLE(?genderLabel) AS ?gender) (SAMPLE(?death) AS ?death) (SAMPLE(?birth) AS ?birth) (GROUP_CONCAT(DISTINCT ?occLabel; separator="|") AS ?occupations) (GROUP_CONCAT(DISTINCT ?countryLabel; separator="|") AS ?countries) (MAX(?links) AS ?sitelinks) WHERE { ?person wdt:P31 wd:Q5; wikibase:sitelinks ?links; wdt:P106 ?occupation. FILTER(?links >= 8) ?occupation rdfs:label ?occLabel. FILTER(LANG(?occLabel)="en") OPTIONAL {?person wdt:P21 ?genderValue. ?genderValue rdfs:label ?genderLabel. FILTER(LANG(?genderLabel)="en")} OPTIONAL {?person wdt:P570 ?death.} OPTIONAL {?person wdt:P569 ?birth.} OPTIONAL {?person wdt:P27 ?country. ?country rdfs:label ?countryLabel. FILTER(LANG(?countryLabel)="en")} SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } } GROUP BY ?person ?personLabel ORDER BY DESC(?sitelinks) LIMIT 1500`;
+const endpoints=["https://query.wikidata.org/sparql","https://query-next.wikidata.org/sparql"];
+let error=null;
+for(const endpoint of endpoints){try{
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),18000);
+ const url=endpoint+"?query="+encodeURIComponent(query)+"&format=json";
+ const res=await fetch(url,{headers:{"Accept":"application/sparql-results+json"},signal:controller.signal});
+ clearTimeout(timer);
+ if(!res.ok)throw Error("HTTP "+res.status);
+ const data=await res.json();
+ if(!data.results?.bindings?.length)throw Error("No results returned");
+ addWikidata(data.results.bindings);
+ if(!people.length)throw Error("No usable people returned");
+ sourceLabel="Wikipedia-linked Wikidata sample";
+ $("loadstatus").textContent="Loaded "+people.length.toLocaleString()+" candidate people. The Grandmaster is ready.";
+ $("loadstatus").className="status good";$("load").disabled=false;begin();return
+ }catch(e){error=e}}
+ $("load").disabled=false;
+ initStarter();
+ $("loadstatus").textContent="Wikidata could not be reached ("+(error?.name==="AbortError"?"request timed out":(error?.message||"network or browser restriction"))+"). You can still play using the smaller built-in starter set. For much better accuracy, try loading the full knowledge base again later.";
+ $("loadstatus").className="status bad";
+}
+function initStarter(){people=[...starterNames];sourceLabel="Starter set";begin()}
+function questionBank(){
+let q=[
+{key:"alive",text:"Is this person alive today?",test:p=>p.alive===null?null:p.alive},
+{key:"gender",text:"Is this person a man?",test:p=>p.gender==="unknown"?null:p.gender==="male"},
+{key:"bornbefore1900",text:"Were they born before 1900?",test:p=>p.birth?Number(p.birth)<1900:null},
+{key:"born1900_1949",text:"Were they born between 1900 and 1949?",test:p=>p.birth?Number(p.birth)>=1900&&Number(p.birth)<=1949:null},
+{key:"born1950_1979",text:"Were they born between 1950 and 1979?",test:p=>p.birth?Number(p.birth)>=1950&&Number(p.birth)<=1979:null},
+{key:"born1980plus",text:"Were they born in 1980 or later?",test:p=>p.birth?Number(p.birth)>=1980:null},
+{key:"india",text:"Are they associated with India?",test:p=>p.countries.length?p.countries.some(c=>/india/i.test(c)):null},
+{key:"usa",text:"Are they associated with the United States?",test:p=>p.countries.length?p.countries.some(c=>/united states|usa/i.test(c)):null},
+{key:"uk",text:"Are they associated with the United Kingdom?",test:p=>p.countries.length?p.countries.some(c=>/united kingdom|britain|england|scotland|wales/i.test(c)):null},
+{key:"actor",text:"Are they known for acting or making films?",test:p=>p.occupations.length?p.categories.includes("actor"):null},
+{key:"athlete",text:"Are they known for sport?",test:p=>p.occupations.length?p.categories.includes("athlete"):null},
+{key:"musician",text:"Are they known for music or singing?",test:p=>p.occupations.length?p.categories.includes("musician"):null},
+{key:"politician",text:"Are they known for politics or leadership?",test:p=>p.occupations.length?p.categories.includes("politician"):null},
+{key:"scientist",text:"Are they known for science, invention or technology?",test:p=>p.occupations.length?p.categories.includes("scientist"):null},
+{key:"writer",text:"Are they known for writing or literature?",test:p=>p.occupations.length?p.categories.includes("writer"):null},
+{key:"artist",text:"Are they known for visual art, design or architecture?",test:p=>p.occupations.length?p.categories.includes("artist"):null},
+{key:"business",text:"Are they known for business or entrepreneurship?",test:p=>p.occupations.length?p.categories.includes("business"):null},
+{key:"royalty",text:"Are they or were they royalty?",test:p=>p.occupations.length?p.categories.includes("royalty"):null},
+{key:"religious",text:"Are they a religious figure or spiritual leader?",test:p=>p.occupations.length?p.categories.includes("religious"):null},
+{key:"model",text:"Are they known for modelling or fashion?",test:p=>p.occupations.length?p.categories.includes("model"):null}
+];
+let countries=new Map();people.forEach(p=>p.countries.forEach(c=>countries.set(c,(countries.get(c)||0)+1)));
+[...countries].filter(([c,n])=>n>=8&&c.length<35&&!/united states|india|united kingdom/i.test(c)).sort((a,b)=>b[1]-a[1]).slice(0,30).forEach(([c])=>q.push({key:"country:"+c,text:"Are they associated with "+c+"?",test:p=>p.countries.length?p.countries.includes(c):null}));
+return q;
+}
+function scorePool(){return people.map(p=>({p,score:1}))}
+function entropy(a,b){let t=a+b;if(!t||!a||!b)return 0;let x=a/t,y=b/t;return -x*Math.log2(x)-y*Math.log2(y)}
+function ranked(){return weights.map(w=>({p:w.p,score:w.score})).sort((a,b)=>b.score-a.score)}
+function pickQuestion(){let bank=questionBank().filter(q=>!asked.has(q.key));let rankedNow=ranked().slice(0,Math.min(2500,ranked().length));let sum=rankedNow.reduce((s,x)=>s+x.score,0)||1;let best=null;for(const q of bank){let yes=0,no=0;for(const w of rankedNow){let v=q.test(w.p);if(v===true)yes+=w.score;else if(v===false)no+=w.score}let info=entropy(yes,no);if(!best||info>best.info)best={...q,info,yes,no}}return best&&best.info>.01?best:null}
+function begin(){weights=scorePool();history=[];asked.clear();round=0;started=true;show("game");next()}
+function next(){const r=ranked();$("poolcount").textContent=r.length.toLocaleString()+" possible · "+sourceLabel;$("bar").style.width=Math.min(100,round*5)+"%";if(!r.length){show("miss");return}
+let top=r[0],total=r.reduce((s,x)=>s+x.score,0)||1,confidence=top.score/total;
+if(round>=20||r.length===1){showGuess();return}
+current=pickQuestion();if(!current){showGuess();return}
+$("qnum").textContent="QUESTION "+(round+1)+" OF 20;$("prompt").textContent=current.text;$("answers").innerHTML="";
+[["Yes","yes"],["No","no"],["Not sure","skip"]].forEach(([label,val])=>{let b=document.createElement("button");b.textContent=label;b.onclick=()=>answer(val);$("answers").appendChild(b)});show("game")}
+function answer(val){history.push({weights:weights.map(w=>({...w})),key:current.key,round});asked.add(current.key);if(val!=="skip"){for(const w of weights){let match=current.test(w.p);if(match!==null)w.score*=((val==="yes")===match)?0.85:0.15}let max=Math.max(...weights.map(w=>w.score));if(max>0)weights.forEach(w=>w.score/=max)}
+round++;next()}
+function showGuess(){let r=ranked();if(!r.length){show("miss");return}let top=r[0],total=r.reduce((s,x)=>s+x.score,0)||1,confidence=Math.round(top.score/total*100);$("guess").textContent=top.p.name;$("guessmeta").textContent=[top.p.countries.slice(0,2).join(", "),top.p.occupations.slice(0,3).join(", "),top.p.birth?"Born "+top.p.birth:""].filter(Boolean).join(" · ");$("confidence").innerHTML="My current confidence: "+confidence+"%<div class='meter'><span style='width:"+Math.min(100,confidence)+"%'></span></div><div class='small'>A relative match score based on your answers and the available candidate data — not a measured probability.</div>";$("alternates").innerHTML="";r.slice(1,5).forEach(x=>{let d=document.createElement("div");d.className="candidate";let a=document.createElement("a");a.href=x.p.wiki;a.target="_blank";a.rel="noopener";a.textContent=x.p.name;d.appendChild(a);d.append(" · "+x.p.countries.slice(0,1).join("")+" · "+x.p.occupations.slice(0,2).join(", "));$("alternates").appendChild(d)});$("correct").classList.remove("hidden");$("wrong").classList.remove("hidden");$("feedback").textContent="Is this the person you had in mind?";show("result")}
+function answerCorrect(){let p=ranked()[0]?.p;$("feedback").textContent="The Grandmaster found them! 🎩";$("correct").classList.add("hidden");$("wrong").classList.add("hidden");if(p?.wiki){let a=document.createElement("a");a.href=p.wiki;a.target="_blank";a.rel="noopener";a.textContent="Open source record";a.className="pill";$("feedback").appendChild(document.createElement("br"));$("feedback").appendChild(a)}}
+function wrongGuess(){let r=ranked();if(r.length<2){show("miss");return}let top=r[0].score;weights=weights.filter(w=>w.p.id!==r[0].p.id);history.push({weights:weights.map(w=>({...w})),key:"guess:"+r[0].p.id,round});$("feedback").textContent="I'll reconsider the remaining possibilities…";showGuess()}
+function undo(){if(!history.length)return;let h=history.pop();weights=h.weights;asked.delete(h.key);round=h.round;next()}
+async function share(){try{if(navigator.share)await navigator.share({title:"The Grandmaster",text:"Think of a famous person. Can this game guess who it is?",url:location.href});else{await navigator.clipboard.writeText(location.href);alert("Game link copied.")}}catch(e){}}
+$("load").onclick=loadWiki;$("offline").onclick=initStarter;$("undo").onclick=undo;$("restart").onclick=()=>{if(people.length)begin();else show("welcome")};$("again").onclick=()=>begin();$("missagain").onclick=()=>begin();$("correct").onclick=answerCorrect;$("wrong").onclick=wrongGuess;$("share").onclick=share;$("missshare").onclick=share;
+</script></body></html>
